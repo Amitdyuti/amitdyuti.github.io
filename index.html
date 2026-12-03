@@ -208,6 +208,7 @@
   textarea { min-height: 150px; resize: vertical; }
   .hp { position: absolute; left: -9999px; }
   form .btn { justify-content: center; cursor: pointer; }
+  .h-captcha { min-height: 78px; }
   .form-status { font-size: 15px; font-weight: 600; min-height: 24px; }
   .form-status.ok { color: #0f766e; }
   .form-status.err { color: var(--accent-dark); }
@@ -475,6 +476,8 @@
         <input id="f-name" aria-label="Name" name="name" type="text" placeholder="Name" required autocomplete="name">
         <input id="f-email" aria-label="Your email" name="email" type="email" placeholder="Your email (so I can reply)" required autocomplete="email">
         <textarea id="f-msg" aria-label="Message" name="message" placeholder="Message" required></textarea>
+        <!-- hCaptcha "I am human" check (Web3Forms free plan, no keys needed) -->
+        <div class="h-captcha" data-captcha="true"></div>
         <button class="btn btn-primary" type="submit">Send message →</button>
         <p class="form-status" id="form-status" role="status"></p>
       </form>
@@ -598,11 +601,15 @@
   const form = document.getElementById("contact-form"), status = document.getElementById("form-status");
   form.addEventListener("submit", async e => {
     e.preventDefault();
+    const captcha = form.querySelector('[name="h-captcha-response"]');
+    if (!captcha || !captcha.value) {
+      status.className = "form-status err"; status.textContent = "Please tick the \"I am human\" box first."; return;
+    }
     status.className = "form-status"; status.textContent = "Sending…";
     try {
       const r = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) });
       const j = await r.json();
-      if (j.success) { form.reset(); status.className = "form-status ok"; status.textContent = "Thanks! I'll get back to you soon."; }
+      if (j.success) { form.reset(); window.hcaptcha && hcaptcha.reset(); status.className = "form-status ok"; status.textContent = "Thanks! I'll get back to you soon."; }
       else throw new Error();
     } catch { status.className = "form-status err"; status.textContent = "Something went wrong. Please try LinkedIn instead."; }
   });
@@ -617,7 +624,9 @@
       dot.style.transform = `translate(${mx}px, ${my}px)`;
       const t = e.target;
       ring.classList.toggle("hover", !!t.closest("a, button, .card, [role=tab], label"));
-      root.classList.toggle("cursor-text", !!t.closest("input, textarea"));
+      const cap = document.querySelector(".h-captcha"), cr = cap && cap.getBoundingClientRect();
+      const nearCaptcha = cr && cr.width && mx > cr.left - 14 && mx < cr.right + 14 && my > cr.top - 14 && my < cr.bottom + 14;
+      root.classList.toggle("cursor-text", !!t.closest("input, textarea") || nearCaptcha);
       const onAccent = !!t.closest(".btn-primary, #work .card-tile");
       ring.classList.toggle("on-accent", onAccent); dot.classList.toggle("on-accent", onAccent);
     }, { passive: true });
@@ -642,5 +651,6 @@
     photo.addEventListener("mouseleave", () => { photo.style.setProperty("--prx", "0deg"); photo.style.setProperty("--pry", "0deg"); });
   }
 </script>
+<script src="https://web3forms.com/client/script.js" async defer></script>
 </body>
 </html>
