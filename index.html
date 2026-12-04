@@ -85,6 +85,7 @@
   .hero-photo:hover img, .hero-photo:focus-within img { filter: none; }
   @media (hover: none) { .hero-photo img { filter: grayscale(100%) contrast(1.05); } }
   .hero-photo.missing img { display: none; }
+  .hero-photo img { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
   .hero-photo.missing::before { content: "Photo goes here\A assets/photo.jpg"; white-space: pre; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-weight: 700; }
   /* Back to top: vertical "TOP" with a red line moving up */
   #contact { position: relative; padding-bottom: 190px; }
@@ -298,7 +299,7 @@
       <!-- Photo: save it as assets/photo.jpg (portrait, at least 800px tall). It is shown in greyscale. -->
       <div class="photo-wrap bg-combo">
       <figure class="hero-photo">
-        <img src="assets/photo.jpg" alt="Amitdyuti Behera" width="440" height="550" onerror="this.closest('figure').classList.add('missing')">
+        <img src="assets/photo.jpg" alt="Amitdyuti Behera" draggable="false" width="440" height="550" onerror="this.closest('figure').classList.add('missing')">
       </figure>
       </div>
     </div>
@@ -650,6 +651,11 @@
     }, { passive: true });
     photo.addEventListener("mouseleave", () => { photo.style.setProperty("--prx", "0deg"); photo.style.setProperty("--pry", "0deg"); });
   }
+  // Block right-click / long-press save and drag on the home photo
+  document.querySelectorAll(".hero-photo, .hero-photo img").forEach(el => {
+    el.addEventListener("contextmenu", e => e.preventDefault());
+    el.addEventListener("dragstart", e => e.preventDefault());
+  });
 </script>
 <script src="https://web3forms.com/client/script.js" async defer></script>
 </body>
