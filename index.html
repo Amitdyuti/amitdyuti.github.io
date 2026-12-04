@@ -137,6 +137,16 @@
   @media (hover: none) { .hero-photo img { filter: grayscale(100%) contrast(1.05); } }
   .hero-photo.missing img { display: none; }
   .hero-photo img { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+  /* Click on the photo: a waving hand + speech bubble pops up */
+  .hero-photo { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .photo-hello { position: absolute; z-index: 3; top: 18px; left: -28px; display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--ink); color: var(--bg); border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.18); font-family: "Poppins", system-ui, sans-serif; font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap; opacity: 0; transform: translateY(8px) scale(.8); transform-origin: bottom left; pointer-events: none; transition: opacity .25s ease, transform .35s cubic-bezier(.34,1.56,.64,1); }
+  .photo-hello::after { content: ""; position: absolute; left: 22px; bottom: -7px; width: 14px; height: 14px; background: inherit; transform: rotate(45deg); }
+  .photo-hello.show { opacity: 1; transform: none; }
+  .photo-hello .hand { display: inline-block; font-size: 20px; transform-origin: 70% 80%; }
+  .photo-hello.show .hand { animation: helloWave 1.2s ease-in-out; }
+  @keyframes helloWave { 0%,100% { transform: rotate(0); } 15%,45% { transform: rotate(18deg); } 30%,60% { transform: rotate(-10deg); } 75% { transform: rotate(8deg); } }
+  @media (max-width: 700px) { .photo-hello { left: 8px; } }
+  @media (prefers-reduced-motion: reduce) { .photo-hello { transition: opacity .2s; transform: none; } .photo-hello.show .hand { animation: none; } }
   .hero-photo.missing::before { content: "Photo goes here\A assets/photo.jpg"; white-space: pre; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-weight: 700; }
   /* Back to top: vertical "TOP" with a red line moving up */
   #contact { position: relative; padding-bottom: 190px; }
@@ -489,6 +499,7 @@
       <figure class="hero-photo">
         <img src="assets/photo.jpg" alt="Amitdyuti Behera" draggable="false" width="440" height="550" onerror="this.closest('figure').classList.add('missing')">
       </figure>
+      <span class="photo-hello" aria-hidden="true"><span class="hand">👋</span> Hey there!</span>
       </div>
     </div>
     <a class="scroll-down" href="#about" aria-label="Scroll down to About">
@@ -1235,6 +1246,16 @@
       photo.style.setProperty("--prx", (-py * 12).toFixed(2) + "deg");
     }, { passive: true });
     photo.addEventListener("mouseleave", () => { photo.style.setProperty("--prx", "0deg"); photo.style.setProperty("--pry", "0deg"); });
+  }
+  // Click on the home photo: waving hello bubble, hides after 4 seconds
+  const hello = document.querySelector(".photo-hello");
+  if (photo && hello) {
+    let helloTimer;
+    photo.addEventListener("click", () => {
+      hello.classList.remove("show"); void hello.offsetWidth; hello.classList.add("show");
+      clearTimeout(helloTimer);
+      helloTimer = setTimeout(() => hello.classList.remove("show"), 4000);
+    });
   }
   // Block right-click / long-press save and drag on the home photo
   document.querySelectorAll(".hero-photo, .hero-photo img").forEach(el => {
