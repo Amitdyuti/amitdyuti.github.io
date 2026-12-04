@@ -9,6 +9,15 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#111111">
+<!-- Opt out of browser-forced dark mode (Chrome Android, Samsung Internet) -->
+<meta name="color-scheme" content="light only">
+<script>
+  // Apply the saved theme before the page paints (default: light)
+  try { if (localStorage.getItem("theme") === "dark") {
+    document.documentElement.dataset.theme = "dark";
+    document.querySelector('meta[name="color-scheme"]').content = "dark";
+  } } catch (e) {}
+</script>
 <!-- Link preview (LinkedIn, WhatsApp, X, etc.).
      Live address: https://amitdyuti.github.io -->
 <meta property="og:type" content="website">
@@ -29,6 +38,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Mulish:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
+    color-scheme: light only;
     --accent: #ff4522;
     --accent-dark: #e03a19;
     --ink: #111111;
@@ -37,12 +47,33 @@
     --line: #e7e7e7;
     --soft: #f8f8f8;
     --dark: #0c0c0c;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --header-bg: rgba(255,255,255,.92);
+    --ok: #0f766e;
+    --dot: 208, 208, 214;
     --radius: 10px;
     --wrap: 1140px;
   }
+  /* Dark theme (toggled by the button in the header) */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #f3f3f4;
+    --text: #a9adb6;
+    --muted: #868b94;
+    --line: #2a2b30;
+    --soft: #141518;
+    --dark: #060607;
+    --bg: #0c0d0f;
+    --surface: #1a1b1f;
+    --header-bg: rgba(12,13,15,.9);
+    --ok: #2dd4bf;
+    --dot: 52, 54, 62;
+  }
+  body, header, section, .project, .tab-list button, .modal-box, input, textarea, .arrows button { transition: background-color .3s, color .3s, border-color .3s; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-  body { font-family: "Mulish", system-ui, sans-serif; color: var(--text); background: #fff; line-height: 1.7; font-size: 16px; }
+  body { font-family: "Mulish", system-ui, sans-serif; color: var(--text); background: var(--bg); line-height: 1.7; font-size: 16px; }
   h1, h2, h3, h4 { font-family: "Poppins", system-ui, sans-serif; color: var(--ink); line-height: 1.2; }
   a { color: inherit; text-decoration: none; }
   img { max-width: 100%; display: block; }
@@ -53,11 +84,11 @@
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 26px; border-radius: 6px; font-weight: 700; font-size: 15px; transition: .2s; border: 2px solid var(--accent); }
   .btn-primary { background: var(--accent); color: #fff; }
   .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
-  .btn-ghost { color: var(--ink); border-color: var(--ink); }
-  .btn-ghost:hover { background: var(--ink); color: #fff; }
+  .btn-ghost { color: var(--ink); border-color: var(--ink); background: var(--soft); }
+  .btn-ghost:hover { background: var(--ink); color: var(--bg); }
 
   /* Header */
-  header { position: fixed; inset: 0 0 auto 0; z-index: 50; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid transparent; transition: .3s; }
+  header { position: fixed; inset: 0 0 auto 0; z-index: 50; background: var(--header-bg); backdrop-filter: blur(8px); border-bottom: 1px solid transparent; transition: .3s; }
   header.scrolled { border-color: var(--line); }
   .nav { display: flex; align-items: center; justify-content: space-between; height: 74px; }
   .logo { font-family: "Poppins"; font-weight: 800; font-size: 24px; color: var(--ink); }
@@ -65,20 +96,28 @@
   .nav ul { display: flex; gap: 32px; list-style: none; }
   .nav ul a { font-weight: 600; font-size: 15px; color: var(--ink); transition: .2s; }
   .nav ul a:hover, .nav ul a.active { color: var(--accent); }
+  .nav ul { margin-left: auto; }
+  .nav-actions { display: flex; align-items: center; gap: 16px; margin-left: 28px; }
+  .theme-toggle { display: flex; align-items: center; gap: 7px; padding: 6px 0 6px 22px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; font: inherit; font-weight: 600; font-size: 15px; transition: color .2s; }
+  .theme-toggle:hover { color: var(--accent); }
+  .theme-toggle svg { width: 16px; height: 16px; flex: none; }
+  .theme-toggle .sun { display: none; }
+  html[data-theme="dark"] .theme-toggle .sun { display: block; }
+  html[data-theme="dark"] .theme-toggle .moon { display: none; }
   .menu-btn { display: none; background: none; border: 0; font-size: 26px; cursor: pointer; color: var(--ink); }
 
   /* Hero */
   #home { min-height: 100vh; display: flex; align-items: center; background: var(--soft); padding-top: 74px; position: relative; overflow: hidden; }
+  /* Interactive dot grid behind the hero (never takes clicks or hovers) */
+  .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
   .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 50px; align-items: center; position: relative; z-index: 1; }
   .photo-wrap { justify-self: end; width: min(440px, 100%); position: relative; }
   /* 3D tilt on the photo only (backdrop shapes stay still) */
   .photo-wrap { perspective: 1000px; }
   .hero-photo { transform: rotateX(var(--prx, 0deg)) rotateY(var(--pry, 0deg)) scale(var(--ps, 1)); transition: transform .2s ease-out, box-shadow .3s; will-change: transform; }
   .hero-photo:hover { --ps: 1.02; box-shadow: 0 40px 70px rgba(0,0,0,.2); }
-  /* Photo backdrop: red block bottom-left + dot grid top-right */
+  /* Photo backdrop: red block bottom-left (the orange dots top-right are drawn by the hero background script) */
   .photo-wrap.bg-combo::before { content: ""; position: absolute; left: -32px; bottom: -32px; width: 70%; height: 55%; background: var(--accent); border-radius: 16px; }
-  .photo-wrap.bg-combo::after { content: ""; position: absolute; top: -40px; right: -40px; width: 150px; height: 150px;
-    background-image: radial-gradient(var(--accent) 2.2px, transparent 2.6px); background-size: 18px 18px; opacity: .55; }
   .photo-wrap .hero-photo { z-index: 1; }
   .hero-photo { width: 100%; aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; background: #e9e9e9; box-shadow: 0 30px 60px rgba(0,0,0,.12); position: relative; }
   .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 55% center; filter: grayscale(100%) contrast(1.05); transition: filter .6s ease; }
@@ -103,7 +142,7 @@
   .scroll-line { width: 2px; height: 70px; background: var(--line); position: relative; overflow: hidden; }
   .scroll-line::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--accent); transform: translateY(-100%); animation: scrollline 2s ease-in-out infinite; }
   @keyframes scrollline { 0% { transform: translateY(-100%); } 50% { transform: translateY(0); } 100% { transform: translateY(100%); } }
-  .hero-hello { font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+  .hero-hello { font-weight: 700; color: var(--accent); margin-bottom: 0; position: relative; top: 16px; }
   .hero h1 { font-size: clamp(44px, 7vw, 86px); font-weight: 800; margin-bottom: 14px; }
   .hero h2 { font-size: clamp(18px, 2.3vw, 26px); font-weight: 600; color: var(--ink); margin-bottom: 18px; }
   .hero p { max-width: 560px; font-size: 18px; margin-bottom: 34px; }
@@ -115,7 +154,7 @@
   .about-text p:first-child { font-family: "Poppins"; font-weight: 700; color: var(--ink); font-size: 22px; }
   .tabs { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .tab-list { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
-  .tab-list button { background: #fff; border: 0; padding: 16px 10px; font-family: "Poppins"; font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; transition: .2s; }
+  .tab-list button { background: var(--surface); border: 0; padding: 16px 10px; font-family: "Poppins"; font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; transition: .2s; }
   .tab-list button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
   .tab-panel { padding: 28px; display: none; }
   .tab-panel.active { display: block; }
@@ -127,7 +166,7 @@
   .counter span { font-size: 14px; color: var(--muted); }
 
   /* Work carousel */
-  #work { background: #fff; }
+  #work { background: var(--bg); }
   .carousel { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 60px) / 3); gap: 30px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 16px 8px 10px; margin: -16px -8px 0; }
   .carousel::-webkit-scrollbar { display: none; }
   .card { scroll-snap-align: start; cursor: pointer; text-align: left; background: none; border: 0; font: inherit; color: inherit; }
@@ -157,13 +196,13 @@
   .carousel-count .bar { width: 80px; height: 2px; background: var(--line); position: relative; }
   .carousel-count .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); width: 20%; transition: .3s; }
   .arrows { display: flex; gap: 10px; }
-  .arrows button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 18px; transition: .2s; }
-  .arrows button:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .arrows button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-size: 18px; transition: .2s; }
+  .arrows button:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
   /* Modal */
   .modal { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 20px; }
   .modal.open { display: flex; }
-  .modal-box { background: #fff; border-radius: var(--radius); max-width: 640px; width: 100%; padding: 40px; position: relative; max-height: 90vh; overflow: auto; }
+  .modal-box { background: var(--surface); border-radius: var(--radius); max-width: 640px; width: 100%; padding: 40px; position: relative; max-height: 90vh; overflow: auto; }
   .modal-box .close { position: absolute; top: 14px; right: 16px; background: none; border: 0; font-size: 28px; cursor: pointer; color: var(--ink); }
   .modal-box h3 { font-size: 26px; margin-bottom: 4px; }
   .modal-box .where { color: var(--accent); font-weight: 700; margin-bottom: 20px; display: block; }
@@ -172,7 +211,7 @@
   /* Side projects */
   #projects { background: var(--soft); }
   .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; }
-  .project { background: #fff; border-radius: var(--radius); padding: 32px; border: 1px solid var(--line); }
+  .project { background: var(--surface); border-radius: var(--radius); padding: 32px; border: 1px solid var(--line); }
   .project .meta { font-size: 14px; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
   .project h3 { font-size: 21px; margin-bottom: 10px; }
   .project .built { display: inline-block; margin-top: 16px; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 20px; background: var(--soft); color: var(--ink); }
@@ -180,6 +219,8 @@
   /* Toolkit (dark band) */
   #toolkit { background: var(--dark); color: #b9bcc2; }
   #toolkit .title { color: #fff; }
+  html[data-theme="dark"] #toolkit, html[data-theme="dark"] footer { border-top: 1px solid var(--line); }
+  html[data-theme="dark"] .hero-photo { box-shadow: 0 30px 60px rgba(0,0,0,.5); }
   .toolkit-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 60px; }
   .tool-group h4 { color: #fff; font-size: 16px; margin: 0 0 12px; }
   .tool-group + .tool-group { margin-top: 26px; }
@@ -204,14 +245,34 @@
   .contact-info p { font-size: 17px; margin-bottom: 22px; }
   .contact-info a { color: var(--ink); font-weight: 700; border-bottom: 2px solid var(--accent); }
   form { display: grid; gap: 14px; }
-  input, textarea { width: 100%; font: inherit; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+  input, textarea { width: 100%; font: inherit; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
   input:focus, textarea:focus { outline: none; border-color: var(--accent); }
   textarea { min-height: 150px; resize: vertical; }
   .hp { position: absolute; left: -9999px; }
   form .btn { justify-content: center; cursor: pointer; }
+  /* Eyes on the send button: follow the pointer / typing caret, react to the result */
+  .eyes { display: inline-flex; gap: 4px; position: relative; margin-right: 4px; }
+  .eye { width: 16px; height: 16px; border-radius: 50%; background: #fff; position: relative; overflow: hidden; transition: transform .12s, background .25s, border-color .25s; border: 0 solid transparent; }
+  .eye i { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #111;
+    transform: translate(var(--px, 0px), var(--py, 0px)); transition: transform .12s ease-out, opacity .2s; }
+  .eyes.blink .eye { transform: scaleY(.12); }
+  /* Eyebrows (only visible when worried) */
+  .eyes::before, .eyes::after { content: ""; position: absolute; top: -6px; width: 10px; height: 2.5px; border-radius: 2px; background: #fff; opacity: 0; transition: opacity .2s, transform .25s; }
+  .eyes::before { left: 3px; } .eyes::after { right: 3px; }
+  .eyes.worried::before { opacity: 1; transform: rotate(-22deg); }
+  .eyes.worried::after { opacity: 1; transform: rotate(22deg); }
+  .eyes.worried .eye { transform: scaleY(.85); }
+  .eyes.worried { animation: eyes-shake .45s ease-in-out; }
+  @keyframes eyes-shake { 20%, 60% { transform: translateX(-2px); } 40%, 80% { transform: translateX(2px); } }
+  /* Happy: eyes close into smiling arcs */
+  .eyes.happy .eye { background: transparent; border: 3px solid; border-color: #fff transparent transparent transparent; transform: translateY(3px); }
+  .eyes.happy .eye i { opacity: 0; }
+  .eyes.happy { animation: eyes-hop .5s ease-out 2; }
+  @keyframes eyes-hop { 50% { transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .eyes.worried, .eyes.happy { animation: none; } }
   .h-captcha { min-height: 78px; }
   .form-status { font-size: 15px; font-weight: 600; min-height: 24px; }
-  .form-status.ok { color: #0f766e; }
+  .form-status.ok { color: var(--ok); }
   .form-status.err { color: var(--accent-dark); }
 
   footer { background: var(--dark); color: #8a8f98; padding: 26px 0; font-size: 14px; }
@@ -240,7 +301,6 @@
     #home { padding-top: 110px; padding-bottom: 130px; }
     .scroll-down { left: auto; right: 4%; }
     .photo-wrap.bg-combo::before { left: -18px; bottom: -18px; }
-    .photo-wrap.bg-combo::after { top: -24px; right: -24px; width: 100px; height: 100px; }
     .about-grid, .toolkit-grid, .contact-grid { grid-template-columns: 1fr; gap: 40px; }
     .counters { grid-template-columns: repeat(2, 1fr); }
     .carousel { grid-auto-columns: calc((100% - 30px) / 2); }
@@ -248,7 +308,7 @@
   }
   @media (max-width: 720px) {
     section { padding: 80px 0; }
-    .nav ul { position: absolute; top: 74px; left: 0; right: 0; flex-direction: column; gap: 0; background: #fff; border-bottom: 1px solid var(--line); display: none; }
+    .nav ul { position: absolute; top: 74px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--bg); border-bottom: 1px solid var(--line); display: none; }
     .nav ul.open { display: flex; }
     .nav ul a { display: block; padding: 14px 4%; }
     .menu-btn { display: block; }
@@ -269,7 +329,6 @@
 <header id="top">
   <nav class="wrap nav" aria-label="Main">
     <a href="#home" class="logo">AB<span>.</span></a>
-    <button class="menu-btn" aria-label="Open menu" aria-expanded="false">&#9776;</button>
     <ul>
       <li><a href="#home">Home</a></li>
       <li><a href="#about">About</a></li>
@@ -278,12 +337,21 @@
       <li><a href="#experience">Experience</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
+    <div class="nav-actions">
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span class="theme-label">Dark</span>
+      </button>
+      <button class="menu-btn" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+    </div>
   </nav>
 </header>
 
 <main>
   <!-- HERO -->
   <section id="home">
+    <canvas class="hero-bg" aria-hidden="true"></canvas>
     <div class="wrap hero hero-grid">
       <div class="hero-text">
       <p class="hero-hello">Hi, I'm</p>
@@ -479,7 +547,7 @@
         <textarea id="f-msg" aria-label="Message" name="message" placeholder="Message" required></textarea>
         <!-- hCaptcha "I am human" check (Web3Forms free plan, no keys needed) -->
         <div class="h-captcha" data-captcha="true"></div>
-        <button class="btn btn-primary" type="submit">Send message →</button>
+        <button class="btn btn-primary send-btn" type="submit"><span class="eyes" aria-hidden="true"><span class="eye"><i></i></span><span class="eye"><i></i></span></span>Send message →</button>
         <p class="form-status" id="form-status" role="status"></p>
       </form>
     </div>
@@ -547,6 +615,24 @@
     links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + current.id));
   }, { passive: true });
 
+  // Light / dark toggle (remembered on this device)
+  const themeBtn = document.querySelector(".theme-toggle");
+  function setTheme(dark) {
+    const root = document.documentElement;
+    if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
+    document.querySelector('meta[name="color-scheme"]').content = dark ? "dark" : "light only";
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#0c0d0f" : "#111111";
+    themeBtn.setAttribute("aria-pressed", dark);
+    themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    themeBtn.querySelector(".theme-label").textContent = dark ? "Light" : "Dark";
+  }
+  setTheme(document.documentElement.dataset.theme === "dark");
+  themeBtn.addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    setTheme(dark);
+    try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+  });
+
   // Mobile menu
   const menuBtn = document.querySelector(".menu-btn"), menu = document.querySelector(".nav ul");
   menuBtn.addEventListener("click", () => { const o = menu.classList.toggle("open"); menuBtn.setAttribute("aria-expanded", o); });
@@ -567,14 +653,27 @@
   });
 
   // Carousel
-  const car = document.getElementById("carousel"), cards = [...car.children];
+  // Endless loop: a copy of the cards sits on each side of the real ones; when the
+  // scroll settles inside a copy, it jumps silently to the matching real card.
+  const car = document.getElementById("carousel"), real = [...car.children], N = real.length;
+  const copy = c => { const k = c.cloneNode(true); k.setAttribute("aria-hidden", "true"); k.tabIndex = -1; return k; };
+  car.prepend(...real.map(copy)); car.append(...real.map(copy));
+  const cards = [...car.children];
   const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
-  document.getElementById("next").onclick = () => car.scrollBy({ left: step(), behavior: "smooth" });
-  document.getElementById("prev").onclick = () => car.scrollBy({ left: -step(), behavior: "smooth" });
+  const index = () => Math.round(car.scrollLeft / step());
+  const jumpTo = i => { car.style.scrollSnapType = "none"; car.scrollLeft = i * step(); car.offsetWidth; car.style.scrollSnapType = ""; };
+  function recentre() { const i = index(); if (i < N) jumpTo(i + N); else if (i >= 2 * N) jumpTo(i - N); return index(); }
+  function go(dir) { const i = recentre(); car.scrollTo({ left: (i + dir) * step(), behavior: "smooth" }); }
+  document.getElementById("next").onclick = () => go(1);
+  document.getElementById("prev").onclick = () => go(-1);
+  jumpTo(N);
+  new ResizeObserver(() => jumpTo(N + ((index() % N) + N) % N)).observe(car);
+  let settle;
   car.addEventListener("scroll", () => {
-    const i = Math.round(car.scrollLeft / step());
-    document.getElementById("c-now").textContent = String(Math.min(i + 1, cards.length)).padStart(2, "0");
-    document.getElementById("c-bar").style.width = Math.min(100, ((i + 1) / cards.length) * 100) + "%";
+    const n = ((index() % N) + N) % N;
+    document.getElementById("c-now").textContent = String(n + 1).padStart(2, "0");
+    document.getElementById("c-bar").style.width = ((n + 1) / N) * 100 + "%";
+    clearTimeout(settle); settle = setTimeout(recentre, 150);
   }, { passive: true });
 
   // Modal
@@ -599,20 +698,126 @@
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
   // Contact form (Web3Forms)
+  // Hero background: dots near the pointer grow, turn orange and push away
+  (function () {
+    const home = document.getElementById("home"), cv = home.querySelector(".hero-bg"), ctx = cv.getContext("2d");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches, ACC = [255, 69, 34], GAP = 26, R = 150;
+    let dots = [], w = 0, h = 0, mx = -999, my = -999, on = false, visible = true, running = false;
+    const base = () => getComputedStyle(document.documentElement).getPropertyValue("--dot").split(",").map(Number);
+    function build() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = home.clientWidth; h = home.clientHeight;
+      cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dots = [];
+      for (let y = GAP / 2; y < h; y += GAP) for (let x = GAP / 2; x < w; x += GAP) dots.push({ x0: x, y0: y, x, y });
+      markPhotoDots();
+      draw();
+    }
+    // Colour a 6x6 patch of background dots at the photo's top-right corner (4x4 on small screens)
+    function markPhotoDots() {
+      const wrap = home.querySelector(".photo-wrap"); if (!wrap) return;
+      const small = matchMedia("(max-width: 960px)").matches, out = small ? 24 : 40, n = small ? 4 : 6;
+      const wr = wrap.getBoundingClientRect(), hr = home.getBoundingClientRect();
+      const left = wr.right - hr.left + out - n * GAP, top = wr.top - hr.top - out;
+      for (const d of dots) d.hot = d.x0 >= left && d.x0 < left + n * GAP && d.y0 >= top && d.y0 < top + n * GAP;
+    }
+    function draw() {
+      const b = base(); let moving = false;
+      ctx.clearRect(0, 0, w, h);
+      for (const d of dots) {
+        const dx = d.x0 - mx, dy = d.y0 - my, dist = Math.hypot(dx, dy), f = on ? Math.max(0, 1 - dist / R) : 0;
+        const push = f * f * 18, tx = d.x0 + (dist ? dx / dist : 0) * push, ty = d.y0 + (dist ? dy / dist : 0) * push;
+        if (still) { d.x = d.x0; d.y = d.y0; } else { d.x += (tx - d.x) * .15; d.y += (ty - d.y) * .15; }
+        if (Math.abs(d.x - d.x0) > .05 || Math.abs(d.y - d.y0) > .05) moving = true;
+        const g = still ? 0 : f;
+        if (d.hot) {
+          ctx.globalAlpha = .55 + .45 * g; ctx.fillStyle = `rgb(${ACC.join(",")})`;
+          ctx.beginPath(); ctx.arc(d.x, d.y, 2.2 + g * 1.7, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+        } else {
+          ctx.fillStyle = `rgb(${b.map((v, i) => Math.round(v + (ACC[i] - v) * g)).join(",")})`;
+          ctx.beginPath(); ctx.arc(d.x, d.y, 1.3 + g * 2.6, 0, 7); ctx.fill();
+        }
+      }
+      return moving;
+    }
+    // Only animate while the pointer is near or dots are still settling, and only while the hero is on screen
+    function loop() { const moving = draw(); if (visible && (on || moving)) requestAnimationFrame(loop); else running = false; }
+    function kick() { if (!still && !running && visible) { running = true; requestAnimationFrame(loop); } }
+    const move = e => { const r = home.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; on = true; kick(); };
+    home.addEventListener("pointermove", move, { passive: true });
+    home.addEventListener("pointerdown", move, { passive: true });
+    home.addEventListener("pointerleave", () => { on = false; kick(); });
+    addEventListener("pointerup", e => { if (e.pointerType !== "mouse") { on = false; kick(); } });
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(home);
+    new ResizeObserver(build).observe(home);
+    // Redraw in the new colours when the theme changes
+    new MutationObserver(() => draw()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+
+  // Send-button eyes
+  const eyes = document.querySelector(".send-btn .eyes"), pupils = [...eyes.querySelectorAll("i")];
+  let mood = "", moodTimer;
+  function lookAt(x, y) {
+    if (mood === "happy") return;
+    pupils.forEach(p => {
+      const r = p.parentElement.getBoundingClientRect();
+      const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+      const a = Math.atan2(dy, dx), d = Math.min(3.5, Math.hypot(dx, dy) / 12);
+      p.style.setProperty("--px", (Math.cos(a) * d).toFixed(2) + "px");
+      p.style.setProperty("--py", (Math.sin(a) * d).toFixed(2) + "px");
+    });
+  }
+  function setMood(m) {
+    clearTimeout(moodTimer);
+    eyes.classList.remove("worried", "happy");
+    void eyes.offsetWidth; // restart the shake/hop animation
+    mood = m;
+    if (m) {
+      eyes.classList.add(m);
+      if (m === "worried") pupils.forEach(p => { p.style.setProperty("--px", "0px"); p.style.setProperty("--py", "2px"); });
+      moodTimer = setTimeout(() => setMood(""), m === "happy" ? 4000 : 3000);
+    }
+  }
+  // Where the text caret is inside an input/textarea (mirror-element technique)
+  function caretPoint(el) {
+    const cs = getComputedStyle(el), m = document.createElement("div"), r = el.getBoundingClientRect();
+    ["fontFamily","fontSize","fontWeight","letterSpacing","lineHeight","paddingTop","paddingRight","paddingBottom","paddingLeft",
+     "borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","boxSizing","textTransform","wordSpacing","tabSize"].forEach(k => m.style[k] = cs[k]);
+    Object.assign(m.style, { position: "fixed", visibility: "hidden", left: r.left + "px", top: r.top + "px", width: r.width + "px", overflow: "hidden",
+      whiteSpace: el.tagName === "TEXTAREA" ? "pre-wrap" : "pre", wordWrap: "break-word" });
+    m.textContent = el.value.slice(0, el.selectionEnd ?? el.value.length);
+    const mark = document.createElement("span"); mark.textContent = "\u200b"; m.appendChild(mark);
+    document.body.appendChild(m);
+    const k = mark.getBoundingClientRect(); m.remove();
+    return { x: Math.min(r.right, k.left - el.scrollLeft), y: k.top + k.height / 2 - el.scrollTop };
+  }
+  addEventListener("mousemove", e => lookAt(e.clientX, e.clientY), { passive: true });
+  addEventListener("touchstart", e => { const t = e.touches[0]; t && lookAt(t.clientX, t.clientY); }, { passive: true });
+  document.querySelectorAll("#contact-form input:not(.hp), #contact-form textarea").forEach(f =>
+    ["input", "keyup", "click", "focus"].forEach(ev => f.addEventListener(ev, () => {
+      if (mood === "worried" && ev === "input") setMood("");
+      const c = caretPoint(f); lookAt(c.x, c.y);
+    })));
+  // Browser blocks submit when a required field is empty: look worried too
+  document.querySelectorAll("#contact-form [required]").forEach(f => f.addEventListener("invalid", () => setMood("worried")));
+  (function blink() {
+    setTimeout(() => { if (!mood) { eyes.classList.add("blink"); setTimeout(() => eyes.classList.remove("blink"), 140); } blink(); }, 2500 + Math.random() * 3500);
+  })();
+
   const form = document.getElementById("contact-form"), status = document.getElementById("form-status");
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const captcha = form.querySelector('[name="h-captcha-response"]');
     if (!captcha || !captcha.value) {
-      status.className = "form-status err"; status.textContent = "Please tick the \"I am human\" box first."; return;
+      status.className = "form-status err"; status.textContent = "Please tick the \"I am human\" box first."; setMood("worried"); return;
     }
     status.className = "form-status"; status.textContent = "Sending…";
     try {
       const r = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) });
       const j = await r.json();
-      if (j.success) { form.reset(); window.hcaptcha && hcaptcha.reset(); status.className = "form-status ok"; status.textContent = "Thanks! I'll get back to you soon."; }
+      if (j.success) { form.reset(); window.hcaptcha && hcaptcha.reset(); status.className = "form-status ok"; status.textContent = "Thanks! I'll get back to you soon."; setMood("happy"); }
       else throw new Error();
-    } catch { status.className = "form-status err"; status.textContent = "Something went wrong. Please try LinkedIn instead."; }
+    } catch { status.className = "form-status err"; status.textContent = "Something went wrong. Please try LinkedIn instead."; setMood("worried"); }
   });
   // Custom cursor (only with a real mouse)
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
