@@ -38,11 +38,14 @@
 <!-- Opt out of browser-forced dark mode (Chrome Android, Samsung Internet) -->
 <meta name="color-scheme" content="light only">
 <script>
-  // Apply the saved theme before the page paints (default: light)
-  try { if (localStorage.getItem("theme") === "dark") {
+  // Apply the theme before the page paints (default: dark, unless the visitor chose light)
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem("theme"); } catch (e) {}
+  if (savedTheme !== "light") {
     document.documentElement.dataset.theme = "dark";
     document.querySelector('meta[name="color-scheme"]').content = "dark";
-  } } catch (e) {}
+    document.querySelector('meta[name="theme-color"]').content = "#0c0d0f";
+  }
   // Accent colour picked with the logo-dot easter egg
   try { const a = JSON.parse(localStorage.getItem("accent") || "null");
     if (a) { document.documentElement.style.setProperty("--accent", a[0]); document.documentElement.style.setProperty("--accent-dark", a[1]); } } catch (e) {}
@@ -230,6 +233,19 @@
   .counter { border-top: 2px solid var(--ink); padding-top: 18px; }
   .counter strong { display: block; font-family: "Poppins"; font-size: clamp(30px, 3.6vw, 44px); font-weight: 800; color: var(--ink); }
   .counter span { font-size: 14px; color: var(--muted); }
+  /* About numbers: the top line draws in orange, then each number comes into focus (one after another) */
+  .counters .counter { position: relative; border-top-color: transparent; }
+  .counters .counter::before { content: ""; position: absolute; top: -2px; left: 0; height: 2px; width: 0; background: var(--accent); }
+  .counters .counter strong { opacity: 0; filter: blur(14px); transform: scale(1.25); transform-origin: left center; }
+  .counters .counter:nth-child(2) { --i: 1; } .counters .counter:nth-child(3) { --i: 2; } .counters .counter:nth-child(4) { --i: 3; }
+  .counters.in .counter::before { animation: ctrLine .6s ease calc(var(--i, 0) * .2s + .2s) forwards; }
+  .counters.in .counter strong { animation: ctrFocus .9s ease calc(var(--i, 0) * .2s + .5s) forwards; }
+  .counters .counter span { display: block; opacity: 0; transform: translateY(8px); }
+  .counters.in .counter span { animation: ctrLabel .5s ease calc(var(--i, 0) * .2s + 1s) forwards; }
+  @keyframes ctrLabel { to { opacity: 1; transform: none; } }
+  @keyframes ctrLine { to { width: 100%; } }
+  @keyframes ctrFocus { to { opacity: 1; filter: none; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .counters .counter::before { width: 100%; animation: none !important; } .counters .counter strong, .counters .counter span { opacity: 1; filter: none; transform: none; animation: none !important; } }
 
   /* Work carousel */
   #work { background: var(--bg); }
@@ -536,7 +552,6 @@
         <a class="btn btn-ghost" href="https://www.linkedin.com/in/amitdyuti/" target="_blank" rel="noopener">LinkedIn</a>
       </div>
       </div>
-      <!-- Photo: save it as assets/photo.jpg (portrait, at least 800px tall). It is shown in greyscale. -->
       <div class="photo-wrap bg-combo">
       <figure class="hero-photo">
         <img src="assets/photo.jpg" alt="Amitdyuti Behera" draggable="false" width="440" height="550" onerror="this.closest('figure').classList.add('missing')">
@@ -639,14 +654,6 @@
           <p>Designed and built with Claude Code, from a blank folder to a live site. Hosted free on GitHub Pages.</p>
           <span class="built">Built with Claude Code</span>
         </article>
-        <!-- Add once built and live:
-        <article class="project reveal">
-          <p class="meta">2027</p>
-          <h3>AI Automation ROI Calculator</h3>
-          <p>Enter hours, people and cost; get annual savings and payback.</p>
-          <a class="built" href="#">Open →</a>
-        </article>
-        -->
       </div>
     </div>
   </section>
@@ -708,11 +715,6 @@
         <p>Working on AI transformation, strategy, or a process that needs fixing? Let's talk.</p>
         <p>Send a message with the form, or find me on <a href="https://www.linkedin.com/in/amitdyuti/" target="_blank" rel="noopener">LinkedIn</a>.</p>
       </div>
-      <!--
-        Contact form via Web3Forms (free). Your email is never shown on the site.
-        1. Get a free access key at https://web3forms.com (enter the email that should receive messages).
-        2. Access key added below. It is safe to be public: it can only send to you.
-      -->
       <form id="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
         <input type="hidden" name="access_key" value="4e7abd36-6c78-4468-9474-d1d90fd18eac">
         <input type="hidden" name="subject" value="New message from your portfolio site">
