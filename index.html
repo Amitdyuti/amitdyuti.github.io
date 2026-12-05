@@ -1139,7 +1139,7 @@
     if (cur === steps.length - 1) {
       const first = form.querySelector("#f-name").value.trim().split(/\s+/)[0];
       const recap = form.querySelector(".fs-recap"); recap.textContent = "";
-      recap.append("Thanks, ", Object.assign(document.createElement("b"), { textContent: first || "there" }), "! Robots don't get to send messages here. Tick the box (you may get a quick picture puzzle), then press ", Object.assign(document.createElement("b"), { textContent: "Send message" }), ".");
+      recap.append("Thanks, ", Object.assign(document.createElement("b"), { textContent: first || "there" }), "! Robots don't get to send messages here.", document.createElement("br"), "Tick the box (you may get a quick picture puzzle), then press ", Object.assign(document.createElement("b"), { textContent: "Send message" }), ".");
     }
     const f = fieldOf(cur); if (focus && f) f.focus({ preventScroll: true });
   }
