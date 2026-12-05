@@ -256,6 +256,8 @@
   .carousel-count .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); width: 20%; transition: .3s; }
   /* Pinned: the section holds still while vertical scrolling moves the cards from 01 to 05 */
   #work.pin { padding: 0; height: calc(100svh + var(--travel, 0px)); }
+  /* Links to a pinned section land exactly where it locks (cancels the 80px scroll-padding) */
+  #about.pin, #experience.pin, #work.pin { scroll-margin-top: -80px; }
   #work.pin > .wrap { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 74px; }
   #work.pin .carousel { overflow-x: hidden; scroll-snap-type: none; }
   #work.pin .carousel-count .bar i { transition: none; }
