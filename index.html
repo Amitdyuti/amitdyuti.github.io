@@ -200,7 +200,8 @@
   #work { background: var(--bg); }
   .carousel { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 60px) / 3); gap: 30px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 16px 8px 10px; margin: -16px -8px 0; }
   .carousel::-webkit-scrollbar { display: none; }
-  .card { scroll-snap-align: start; cursor: pointer; text-align: left; background: none; border: 0; font: inherit; color: inherit; }
+  /* Cards are buttons, which centre their content vertically; stack from the top so every tile lines up even when a result wraps to 2 lines */
+  .card { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; scroll-snap-align: start; cursor: pointer; text-align: left; background: none; border: 0; font: inherit; color: inherit; }
   .card-tile { height: var(--tile-h, 340px); border-radius: var(--radius); display: flex; align-items: flex-end; padding: 24px; color: #fff; position: relative; overflow: hidden; transition: transform .35s; }
   .card:hover .card-tile, .card:focus-visible .card-tile { transform: translateY(-6px); }
   .card-tile { flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 28px; }
