@@ -201,7 +201,7 @@
   .carousel { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 60px) / 3); gap: 30px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 16px 8px 10px; margin: -16px -8px 0; }
   .carousel::-webkit-scrollbar { display: none; }
   .card { scroll-snap-align: start; cursor: pointer; text-align: left; background: none; border: 0; font: inherit; color: inherit; }
-  .card-tile { height: 340px; border-radius: var(--radius); display: flex; align-items: flex-end; padding: 24px; color: #fff; position: relative; overflow: hidden; transition: transform .35s; }
+  .card-tile { height: var(--tile-h, 340px); border-radius: var(--radius); display: flex; align-items: flex-end; padding: 24px; color: #fff; position: relative; overflow: hidden; transition: transform .35s; }
   .card:hover .card-tile, .card:focus-visible .card-tile { transform: translateY(-6px); }
   .card-tile { flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 28px; }
   /* Card hover: number grows, title lifts, "View case" appears */
@@ -894,8 +894,11 @@
     prevBtn.disabled = n === 0; nextBtn.disabled = n === N - 1;
   }
   function setupPin() {
-    work.classList.remove("pin"); work.style.removeProperty("--travel");
-    pinned = pinBox.offsetHeight + 74 + 40 <= innerHeight; // the cards, heading and arrows fit below the header
+    work.classList.remove("pin"); work.style.removeProperty("--travel"); work.style.removeProperty("--tile-h");
+    // Phones: if the section is a little too tall to hold, shorten the cards (down to 180px) so it fits
+    const over = pinBox.offsetHeight + 74 + 24 - innerHeight;
+    if (innerWidth <= 720 && over > 0 && over <= 160) work.style.setProperty("--tile-h", 340 - over + "px");
+    pinned = pinBox.offsetHeight + 74 + (innerWidth <= 720 ? 24 : 40) <= innerHeight; // the cards, heading and arrows fit below the header
     prevBtn.disabled = nextBtn.disabled = false;
     if (pinned) {
       holdPx = Math.round(Math.min(450, Math.max(250, innerHeight * .45)));
